@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevToolbox — Локальний набір інструментів розробника</title>
+  <meta name="description" content="DevToolbox — швидка локальна робоча станція розробника: JSON форматер і валідатор, JWT декодер, криптографічний генератор паролів, Regex тестер, Base64/URL/HTML кодувальник, UUID v4 та SHA хеш-генератор. 100% обробка в браузері.">
+  <meta name="theme-color" content="#16191d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2316191d' stroke='%23f5a623' stroke-width='2'/%3E%3Cpath d='M8 11l5 5-5 5M16 21h8' stroke='%23f5a623' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div class="workstation" id="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-toggle" aria-label="Відкрити меню інструментів" aria-expanded="false" aria-controls="sidebar-nav">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <a href="#json" class="brand-link" aria-label="DevToolbox — На головну">
+          <span class="brand-mark" aria-hidden="true">&gt;_</span>
+          <div class="brand-text">
+            <h1 class="brand-title">DevToolbox</h1>
+            <span class="brand-subtitle">Локальна станція розробника</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="privacy-indicator" title="Усі обчислення виконуються виключно у вашому браузері без мережевих запитів">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>100% локально • офлайн-режим</span>
+        </span>
+        <button type="button" class="theme-toggle-btn" id="theme-toggle" aria-label="Перемкнути світлу або темну тему">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="theme-toggle-label">Світла тема</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workstation-body">
+      <!-- Sidebar Overlay for Mobile -->
+      <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar" id="sidebar-nav" aria-label="Навігація інструментами">
+        <div class="sidebar-search">
+          <label for="tool-filter" class="sr-only">Пошук інструменту</label>
+          <div class="search-field">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="tool-filter" placeholder="Фільтр інструментів... (/)" autocomplete="off">
+          </div>
+        </div>
+
+        <nav class="tool-nav" aria-label="Список утиліт">
+          <ul class="tool-nav-list" id="tool-nav-list">
+            <li>
+              <a href="#json" class="tool-nav-item active" data-tool="json" data-keywords="json format validate minify sort форматер валідатор мініфікація">
+                <span class="tool-code">01</span>
+                <span class="tool-info">
+                  <span class="tool-name">JSON Форматер</span>
+                  <span class="tool-desc">Валідація, форматування, ключі</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#jwt" class="tool-nav-item" data-tool="jwt" data-keywords="jwt token auth bearer header payload декодер токен">
+                <span class="tool-code">02</span>
+                <span class="tool-info">
+                  <span class="tool-name">JWT Декодер</span>
+                  <span class="tool-desc">Header, Payload, термін дії</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#password" class="tool-nav-item" data-tool="password" data-keywords="password generator crypto entropy пароль генератор ентропія">
+                <span class="tool-code">03</span>
+                <span class="tool-info">
+                  <span class="tool-name">Генератор Паролів</span>
+                  <span class="tool-desc">Web Crypto, оцінка ентропії</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#regex" class="tool-nav-item" data-tool="regex" data-keywords="regex regexp regular expression pattern регулярні вирази тестер">
+                <span class="tool-code">04</span>
+                <span class="tool-info">
+                  <span class="tool-name">Regex Тестер</span>
+                  <span class="tool-desc">Збіги, групи захоплення, пресети</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#encode" class="tool-nav-item" data-tool="encode" data-keywords="base64 url html encode decode utf8 entities кодувальник декодування">
+                <span class="tool-code">05</span>
+                <span class="tool-info">
+                  <span class="tool-name">Кодувальник</span>
+                  <span class="tool-desc">Base64 UTF-8, URL, HTML-сутності</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="#crypto" class="tool-nav-item" data-tool="crypto" data-keywords="uuid v4 guid sha1 sha256 sha384 sha512 hash хеш генератор">
+                <span class="tool-code">06</span>
+                <span class="tool-info">
+                  <span class="tool-name">UUID v4 &amp; Хеші</span>
+                  <span class="tool-desc">Масовий UUID та SHA-1..512</span>
+                </span>
+              </a>
+            </li>
+          </ul>
+          <p class="filter-empty" id="tool-filter-empty" hidden>Інструментів за цим запитом не знайдено.</p>
+        </nav>
+
+        <footer class="sidebar-footer">
+          <div class="shortcut-hint">
+            <kbd>/</kbd> пошук • <kbd>1</kbd>–<kbd>6</kbd> перехід
+          </div>
+          <div class="sidebar-meta">Без аналітики • Web Crypto API</div>
+        </footer>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="workspace" id="main-workspace">
+        <!-- 1. JSON Formatter & Validator -->
+        <section class="tool-panel active" id="panel-json" data-panel="json" aria-labelledby="heading-json">
+          <div class="panel-header">
+            <div>
+              <h2 id="heading-json" class="panel-title">JSON Форматер та Валідатор</h2>
+              <p class="panel-subtitle">Форматування, мініфікація, рекурсивне сортування ключів та точна діагностика синтаксичних помилок.</p>
+            </div>
+            <div class="panel-header-actions">
+              <button type="button" class="btn btn-secondary" id="json-sample-btn">Вставити приклад</button>
+              <button type="button" class="btn btn-ghost" id="json-clear-btn">Очистити</button>
+            </div>
+          </div>
+
+          <div class="toolbar" role="toolbar" aria-label="Дії з JSON">
+            <div class="toolbar-group">
+              <label for="json-indent-select" class="toolbar-label">Відступ:</label>
+              <select id="json-indent-select" class="select-control">
+                <option value="2" selected>2 пробіли</option>
+                <option value="4">4 пробіли</option>
+                <option value="tab">Табуляція (\t)</option>
+              </select>
+              <label class="checkbox-inline" for="json-sort-keys">
+                <input type="checkbox" id="json-sort-keys">
+                <span>Сортувати ключі (A–Z)</span>
+              </label>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" class="btn btn-primary" id="json-format-btn">Форматувати</button>
+              <button type="button" class="btn btn-secondary" id="json-minify-btn">Мініфікувати</button>
+              <button type="button" class="btn btn-secondary" id="json-copy-btn">Копіювати</button>
+              <button type="button" class="btn btn-secondary" id="json-download-btn">Завантажити .json</button>
+            </div>
+          </div>
+
+          <div class="status-banner" id="json-status-banner" data-state="neutral" role="status" aria-live="polite">
+            <span class="status-banner-label" id="json-status-text">Очікування JSON даних...</span>
+            <div class="stats-strip" id="json-stats-strip">
+              <span>Ключів: <strong id="json-stat-keys">0</strong></span>
+              <span>Глибина: <strong id="json-stat-depth">0</strong></span>
+              <span>Розмір: <strong id="json-stat-size">0 Б</strong></span>
+            </div>
+          </div>
+
+          <div class="split-workbench">
+            <div class="pane">
+              <div class="pane-header">
+                <label for="json-input" class="pane-title">Вхідний JSON</label>
+                <span class="pane-meta" id="json-input-lines">Рядків: 1</span>
+              </div>
+              <textarea id="json-input" class="code-editor" spellcheck="false" placeholder='{"service": "DevToolbox", "local": true}'></textarea>
+            </div>
+
+            <div class="pane">
+              <div class="pane-header">
+                <label for="json-output" class="pane-title">Результат</label>
+                <span class="pane-meta" id="json-output-meta">Готово до обробки</span>
+              </div>
+              <textarea id="json-output" class="code-editor" spellcheck="false" readonly placeholder="Відформатований або мініфікований JSON з'явиться тут..."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. JWT Decoder -->
+        <section class="tool-panel" id="panel-jwt" data-panel="jwt" aria-labelledby="heading-jwt" hidden>
+          <div class="panel-header">
+            <div>
+              <h2 id="heading-jwt" class="panel-title">JWT Декодер</h2>
+              <p class="panel-subtitle">Локальне Base64URL-декодування заголовка (Header) та корисного навантаження (Payload) з перевіркою часових міток.</p>
+            </div>
+            <div class="panel-header-actions">
+              <button type="button" class="btn btn-secondary" id="jwt-sample-valid-btn">Тестовий JWT</button>
+              <button type="button" class="btn btn-ghost" id="jwt-sample-expired-btn">Прострочений приклад</button>
+              <button type="button" class="btn btn-ghost" id="jwt-clear-btn">Очистити</button>
+            </div>
+          </div>
+
+          <div class="pane jwt-input-pane">
+            <div class="pane-header">
+              <label for="jwt-input" class="pane-title">Токен JWT (header.payload.signature)</label>
+              <div class="jwt-badge-wrap">
+                <span class="token-badge" id="jwt-status-badge" data-status="empty">Токен не введено</span>
+                <span class="pane-meta" id="jwt-relative-time"></span>
+              </div>
+            </div>
+            <textarea id="jwt-input" class="code-editor code-editor-compact" spellcheck="false" placeholder="Вставте JWT токен (наприклад, eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...)"></textarea>
+          </div>
+
+          <div class="split-workbench">
+            <div class="pane">
+              <div class="pane-header">
+                <span class="pane-title">Header <span class="segment-tag tag-amber">Алгоритм і тип</span></span>
+                <button type="button" class="btn btn-xs btn-ghost" id="jwt-copy-header-btn">Копіювати</button>
+              </div>
+              <pre id="jwt-header-output" class="code-view">{}</pre>
+            </div>
+
+            <div class="pane">
+              <div class="pane-header">
+                <span class="pane-title">Payload <span class="segment-tag tag-teal">Дані та Claims</span></span>
+                <button type="button" class="btn btn-xs btn-ghost" id="jwt-copy-payload-btn">Копіювати</button>
+              </div>
+              <pre id="jwt-payload-output" class="code-view">{}</pre>
+            </div>
+          </div>
+
+          <div class="pane">
+            <div class="pane-header">
+              <span class="pane-title">Часові мітки та підпис</span>
+              <span class="pane-meta" id="jwt-alg-meta">Підпис не перевіряється без секретного ключа</span>
+            </div>
+            <div class="jwt-claims-bar" id="jwt-claims-list">
+              <p class="muted-note">Вставте або згенеруйте тестовий JWT, щоб переглянути розшифровку <code>iat</code>, <code>nbf</code>, <code>exp</code> та сегмента підпису.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Cryptographic Password Generator -->
+        <section class="tool-panel" id="panel-password" data-panel="password" aria-labelledby="heading-password" hidden>
+          <div class="panel-header">
+            <div>
+              <h2 id="heading-password" class="panel-title">Криптографічний Генератор Паролів</h2>
+              <p class="panel-subtitle">Рівномірна генерація без зміщення модулю через <code>crypto.getRandomValues()</code> з розрахунком бітової ентропії.</p>
+            </div>
+            <div class="panel-header-actions">
+              <button type="button" class="btn btn-primary" id="pw-generate-btn">Згенерувати нові</button>
+              <button type="button" class="btn btn-secondary" id="pw-copy-all-btn">Копіювати всі</button>
+            </div>
+          </div>
+
+          <div class="split-workbench workbench-asymmetric">
+            <div class="pane controls-pane">
+              <div class="pane-header">
+                <span class="pane-title">Параметри генерації</span>
+                <span class="pane-meta" id="pw-pool-size">Пул: 0 символів</span>
+              </div>
+              <div class="controls-body">
+                <div class="control-block">
+                  <div class="control-row-header">
+                    <label for="pw-length-range">Довжина пароля</label>
+                    <input type="number" id="pw-length-number" class="number-mini" min="8" max="64" value="20" aria-label="Довжина пароля числом">
+                  </div>
+                  <input type="range" id="pw-length-range" class="range-slider" min="8" max="64" value="20">
+                  <div class="range-ticks">
+                    <span>8</span>
+                    <span>16</span>
+                    <span>32</span>
+                    <span>48</span>
+                    <span>64</span>
+                  </div>
+                </div>
+
+                <div class="control-block">
+                  <div class="control-row-header">
+                    <label for="pw-count-range">Кількість у пакеті</label>
+                    <span class="mono-value" id="pw-count-display">5</span>
+                  </div>
+                  <input type="range" id="pw-count-range" class="range-slider" min="1" max="10" value="5">
+                </div>
+
+                <fieldset class="charset-fieldset">
+                  <legend class="fieldset-legend">Набори символів</legend>
+                  <label class="toggle-row" for="pw-upper">
+                    <input type="checkbox" id="pw-upper" checked>
+                    <span>Великі літери <code>A-Z</code></span>
+                  </label>
+                  <label class="toggle-row" for="pw-lower">
+                    <input type="checkbox" id="pw-lower" checked>
+                    <span>Малі літери <code>a-z</code></span>
+                  </label>
+                  <label class="toggle-row" for="pw-digits">
+                    <input type="checkbox" id="pw-digits" checked>
+                    <span>Цифри <code>0-9</code></span>
+                  </label>
+                  <label class="toggle-row" for="pw-symbols">
+                    <input type="checkbox" id="pw-symbols" checked>
+                    <span>Спецсимволи <code>!@#$%^&amp;*+-=?_~</code></span>
+                  </label>
+                  <label class="toggle-row toggle-row-divider" for="pw-exclude-ambiguous">
+                    <input type="checkbox" id="pw-exclude-ambiguous">
+                    <span>Виключити схожі символи <code>0 O 1 l I</code></span>
+                  </label>
+                </fieldset>
+
+                <div class="entropy-box">
+                  <div class="entropy-header">
+                    <span>Ентропія: <strong id="pw-entropy-bits">0 біт</strong></span>
+                    <span class="strength-label" id="pw-strength-label">—</span>
+                  </div>
+                  <div class="strength-meter" id="pw-strength-meter" data-level="4" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pane">
+              <div class="pane-header">
+                <span class="pane-title">Згенеровані паролі</span>
+                <span class="pane-meta">Натисніть на пароль або кнопку для копіювання</span>
+              </div>
+              <ul class="password-list" id="pw-results-list" aria-live="polite"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Regex Tester -->
+        <section class="tool-panel" id="panel-regex" data-panel="regex" aria-labelledby="heading-regex" hidden>
+          <div class="panel-header">
+            <div>
+              <h2 id="heading-regex" class="panel-title">Regex Тестер</h2>
+              <p class="panel-subtitle">Перевірка регулярних виразів у реальному часі з підсвічуванням збігів, груп захоплення та готовими шаблонами.</p>
+            </div>
+            <div class="panel-header-actions">
+              <button type="button" class="btn btn-ghost" id="regex-clear-btn">Очистити</button>
+            </div>
+          </div>
+
+          <div class="preset-bar" aria-label="Готові шаблони регулярних виразів">
+            <span class="toolbar-label">Пресети:</span>
+            <button type="button" class="chip-btn" data-regex-preset="email">Email</button>
+            <button type="button" class="chip-btn" data-regex-preset="url">URL</button>
+            <button type="button" class="chip-btn" data-regex-preset="ipv4">IPv4</button>
+            <button type="button" class="chip-btn" data-regex-preset="isoDate">Дата ISO</button>
+            <button type="button" class="chip-btn" data-regex-preset="uaPhone">Український телефон</button>
+            <button type="button" class="chip-btn" data-regex-preset="hexColor">HEX-колір</button>
+          </div>
+
+          <div class="regex-bar">
+            <div class="regex-input-wrap">
+              <span class="regex-slash" aria-hidden="true">/</span>
+              <label for="regex-pattern" class="sr-only">Шаблон регулярного виразу</label>
+              <input type="text" id="regex-pattern" class="regex-pattern-input" spellcheck="false" placeholder="Введіть регулярний вираз, напр. \b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b">
+              <span class="regex-slash" aria-hidden="true">/</span>
+              <span class="regex-active-flags" id="regex-flags-preview">gm</span>
+            </div>
+
+            <div class="regex-flags-group" role="group" aria-label="Прапорці Regex">
+              <label class="flag-toggle" title="Global — пошук усіх збігів">
+                <input type="checkbox" id="regex-flag-g" value="g" checked>
+                <span>g</span>
+              </label>
+              <label class="flag-toggle" title="Case-insensitive — без урахування регістру">
+                <input type="checkbox" id="regex-flag-i" value="i">
+                <span>i</span>
+              </label>
+              <label class="flag-toggle" title="Multiline — ^ та $ для кожного рядка">
+                <input type="checkbox" id="regex-flag-m" value="m" checked>
+                <span>m</span>
+              </label>
+              <label class="flag-toggle" title="DotAll — крапка відповідає переносу рядка">
+                <input type="checkbox" id="regex-flag-s" value="s">
+                <span>s</span>
+              </label>
+              <label class="flag-toggle" title="Unicode — повна підтримка Юнікоду">
+                <input type="checkbox" id="regex-flag-u" value="u">
+                <span>u</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="status-banner" id="regex-status-banner" data-state="neutral" role="status" aria-live="polite">
+            <span id="regex-status-text">Введіть шаблон і тестовий текст</span>
+            <span class="mono-value" id="regex-match-count">Збігів: 0</span>
+          </div>
+
+          <div class="split-workbench">
+            <div class="pane">
+              <div class="pane-header">
+                <label for="regex-test-input" class="pane-title">Тестовий рядок</label>
+                <span class="pane-meta" id="regex-text-length">0 символів</span>
+              </div>
+              <textarea id="regex-test-input" class="code-editor code-editor-medium" spellcheck="false" placeholder="Введіть текст для перевірки регулярного виразу..."></textarea>
+            </div>
+
+            <div class="pane">
+              <div class="pane-header">
+                <span class="pane-title">Підсвічування збігів</span>
+                <span class="pane-meta">Попередній перегляд</span>
+              </div>
+              <div id="regex-highlight-view" class="highlight-view"></div>
+            </div>
+          </div>
+
+          <div class="pane">
+            <div class="pane-header">
+              <span class="pane-title">Деталі збігів та груп захоплення</span>
+              <span class="pane-meta" id="regex-groups-summary">Немає активних збігів</span>
+            </div>
+            <div id="regex-matches-list" class="matches-table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- 5. Base64 / URL / HTML Encoder & Decoder -->
+        <section class="tool-panel" id="panel-encode" data-panel="encode" aria-labelledby="heading-encode" hidden>
+          <div class="panel-header">
+            <div>
+              <h2 id="heading-encode" class="panel-title">Base64 / URL / HTML Кодувальник</h2>
+              <p class="panel-subtitle">Коректна робота з UTF-8 та кирилицею через <code>TextEncoder</code> / <code>TextDecoder</code>, URL-компонентами та HTML-сутностями.</p>
+            </div>
+            <div class="panel-header-actions">
+              <button type="button" class="btn btn-secondary" id="encode-sample-btn">Вставити приклад</button>
+              <button type="button" class="btn btn-ghost" id="encode-clear-btn">Очистити</button>
+            </div>
+          </div>
+
+          <div class="toolbar" role="toolbar" aria-label="Режим кодування">
+            <div class="segmented-control" role="tablist" aria-label="Формат кодування">
+              <button type="button" class="segment-btn active" id="encode-tab-base64" data-encode-format="base64" role="tab" aria-selected="true">Base64 (UTF-8)</button>
+              <button type="button" class="segment-btn" id="encode-tab-url" data-encode-format="url" role="tab" aria-selected="false">URL Component</button>
+              <button type="button" class="segment-btn" id="encode-tab-html" data-encode-format="html" role="tab" aria-selected="false">HTML-сутності</button>
+            </div>
+
+            <div class="toolbar-group">
+              <label class="checkbox-inline" id="encode-url-safe-wrap" for="encode-base64-urlsafe">
+                <input type="checkbox" id="encode-base64-urlsafe">
+                <span>Base64URL (<code>-</code>, <code>_</code> без <code>=</code>)</span>
+              </label>
+              <button type="button" class="btn btn-primary" id="encode-run-btn">Кодувати →</button>
+              <button type="button" class="btn btn-secondary" id="decode-run-btn">← Декодувати</button>
+              <button type="button" class="btn btn-ghost" id="encode-swap-btn" title="Поміняти місцями вхід і результат">⇄ Обміняти</button>
+              <button type="button" class="btn btn-secondary" id="encode-copy-btn">Копіювати результат</button>
+            </div>
+          </div>
+
+          <div class="status-banner" id="encode-status-banner" data-state="neutral" role="status" aria-live="polite">
+            <span id="encode-status-text">Режим: Base64 (UTF-8 безпечний для кирилиці та емодзі)</span>
+            <span class="mono-value" id="encode-byte-stats">Вхід: 0 Б • Вихід: 0 Б</span>
+          </div>
+
+          <div class="split-workbench">
+            <div class="pane">
+              <div class="pane-header">
+                <label for="encode-input" class="pane-title">Вхідний текст або код</label>
+                <span class="pane-meta" id="encode-input-meta">UTF-8</span>
+              </div>
+              <textarea id="encode-input" class="code-editor" spellcheck="false" placeholder="Введіть текст для кодування або рядок для декодування..."></textarea>
+            </div>
+
+            <div class="pane">
+              <div class="pane-header">
+                <label for="encode-output" class="pane-title">Результат перетворення</label>
+                <span class="pane-meta" id="encode-output-meta">Очікування</span>
+              </div>
+              <textarea id="encode-output" class="code-editor" spellcheck="false" readonly placeholder="Результат кодування або декодування з'явиться тут..."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. UUID v4 & Hash Generator (Web Crypto) -->
+        <section class="tool-panel" id="panel-crypto" data-panel="crypto" aria-labelledby="heading-crypto" hidden>
+          <div class="panel-header">
+            <div>
+              <h2 id="heading-crypto" class="panel-title">UUID v4 &amp; Хеш-генератор (Web Crypto)</h2>
+              <p class="panel-subtitle">Масова генерація ідентифікаторів RFC 4122 UUID v4 та одночасне асинхронне обчислення SHA-1, SHA-256, SHA-384 і SHA-512.</p>
+            </div>
+          </div>
+
+          <div class="split-workbench">
+            <!-- UUID v4 Sub-workstation -->
+            <div class="pane">
+              <div class="pane-header">
+                <span class="pane-title">Пакетний генератор UUID v4</span>
+                <div class="inline-actions">
+                  <button type="button" class="btn btn-xs btn-primary" id="uuid-generate-btn">Згенерувати</button>
+                  <button type="button" class="btn btn-xs btn-secondary" id="uuid-copy-btn">Копіювати всі</button>
+                </div>
+              </div>
+
+              <div class="subtoolbar">
+                <label class="inline-field" for="uuid-count">
+                  <span>Кількість:</span>
+                  <input type="number" id="uuid-count" class="number-mini" min="1" max="50" value="8">
+                </label>
+                <label class="checkbox-inline" for="uuid-uppercase">
+                  <input type="checkbox" id="uuid-uppercase">
+                  <span>ВЕРХНІЙ РЕГІСТР</span>
+                </label>
+                <label class="checkbox-inline" for="uuid-hyphens">
+                  <input type="checkbox" id="uuid-hyphens" checked>
+                  <span>Дефіси</span>
+                </label>
+              </div>
+
+              <label for="uuid-output" class="sr-only">Список згенерованих UUID v4</label>
+              <textarea id="uuid-output" class="code-editor" spellcheck="false" readonly></textarea>
+            </div>
+
+            <!-- Web Crypto SHA Hash Sub-workstation -->
+            <div class="pane">
+              <div class="pane-header">
+                <label for="hash-input" class="pane-title">Хешування тексту (<code>crypto.subtle.digest</code>)</label>
+                <label class="checkbox-inline" for="hash-uppercase">
+                  <input type="checkbox" id="hash-uppercase">
+                  <span>HEX у верхньому регістрі</span>
+                </label>
+              </div>
+
+              <div class="hash-input-box">
+                <textarea id="hash-input" class="code-editor code-editor-short" spellcheck="false" placeholder="Введіть текст для миттєвого обчислення контрольних сум SHA..."></textarea>
+                <div class="hash-input-footer">
+                  <span class="pane-meta" id="hash-input-bytes">Розмір: 0 Б (UTF-8)</span>
+                  <div class="inline-actions">
+                    <button type="button" class="btn btn-xs btn-ghost" id="hash-sample-btn">Приклад</button>
+                    <button type="button" class="btn btn-xs btn-ghost" id="hash-clear-btn">Очистити</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hash-results" id="hash-results">
+                <div class="hash-row">
+                  <div class="hash-row-header">
+                    <span class="hash-algo">SHA-1 <span class="algo-bits">160 біт</span></span>
+                    <button type="button" class="btn btn-xs btn-ghost" data-copy-hash="sha1" id="copy-hash-sha1">Копіювати</button>
+                  </div>
+                  <code class="hash-digest" id="hash-out-sha1">—</code>
+                </div>
+
+                <div class="hash-row">
+                  <div class="hash-row-header">
+                    <span class="hash-algo">SHA-256 <span class="algo-bits">256 біт</span></span>
+                    <button type="button" class="btn btn-xs btn-ghost" data-copy-hash="sha256" id="copy-hash-sha256">Копіювати</button>
+                  </div>
+                  <code class="hash-digest" id="hash-out-sha256">—</code>
+                </div>
+
+                <div class="hash-row">
+                  <div class="hash-row-header">
+                    <span class="hash-algo">SHA-384 <span class="algo-bits">384 біт</span></span>
+                    <button type="button" class="btn btn-xs btn-ghost" data-copy-hash="sha384" id="copy-hash-sha384">Копіювати</button>
+                  </div>
+                  <code class="hash-digest" id="hash-out-sha384">—</code>
+                </div>
+
+                <div class="hash-row">
+                  <div class="hash-row-header">
+                    <span class="hash-algo">SHA-512 <span class="algo-bits">512 біт</span></span>
+                    <button type="button" class="btn btn-xs btn-ghost" data-copy-hash="sha512" id="copy-hash-sha512">Копіювати</button>
+                  </div>
+                  <code class="hash-digest" id="hash-out-sha512">—</code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

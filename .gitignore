@@ -1,0 +1,13 @@
+# OS & Editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary & local logs
+*.log
+node_modules/
+dist/
